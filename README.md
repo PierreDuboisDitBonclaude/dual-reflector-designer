@@ -2,6 +2,8 @@
 
 Dual Reflector Designer (DRD) is an open MATLAB/GNU Octave application for the design, ray tracing and Physical Optics analysis of axisymmetric dual-reflector antennas.
 
+![Dual Reflector Designer Physical Optics interface](assets/drd-physical-optics-preview.png)
+
 This beta release targets 64-bit Windows 10 and Windows 11. The same editable M-files are used by MATLAB and GNU Octave.
 
 ## Installation

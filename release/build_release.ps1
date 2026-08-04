@@ -134,7 +134,8 @@ function Copy-CommonReleaseFiles {
     }
     Copy-SelectedFiles 'assets' @(
         'drd-icon-1024.png', 'drd-icon-256.png',
-        'drd-icon.ico', 'drd-icon.svg'
+        'drd-icon.ico', 'drd-icon.svg',
+        'drd-physical-optics-preview.png'
     ) $DestinationRoot
     Copy-SelectedFiles 'cuda' @(
         'build_po_cuda_kernels.m', 'POFarFieldCUDAMATLAB.m',
