@@ -4,6 +4,13 @@ Dual Reflector Designer (DRD) is an open MATLAB/GNU Octave application for the d
 
 ![Dual Reflector Designer Physical Optics interface](assets/drd-physical-optics-preview.png)
 
+## Download
+
+- [**Download Windows Setup (.exe)**](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe)
+- [**Download Source Code (.zip)**](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Source.zip)
+
+The download starts immediately. Open the downloaded Setup file to begin installation, or extract the Source Code package for use with MATLAB, GNU Octave or a coding agent.
+
 This beta release targets 64-bit Windows 10 and Windows 11. The same editable M-files are used by MATLAB and GNU Octave.
 
 ## Installation
@@ -12,7 +19,7 @@ Two installation paths are supported.
 
 ### Setup
 
-Download `DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe` from the GitHub release and run it.
+Use the [direct Windows Setup download](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe) and run the downloaded file.
 
 Setup:
 
@@ -28,7 +35,7 @@ MATLAB itself is never distributed. If no compatible runtime is found, Setup off
 
 ### Source With A Coding Agent
 
-Download `DualReflectorDesigner-0.1.0-beta.5-Source.zip`, extract it, and open the folder in Codex, Claude Code or another coding agent that follows [`AGENTS.md`](AGENTS.md).
+Use the [direct Source Code download](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Source.zip), extract it, and open the folder in Codex, Claude Code or another coding agent that follows [`AGENTS.md`](AGENTS.md).
 
 The agent should only adapt build products and runtime selection to the local hardware. It must not alter physical equations, numerical algorithms, user-visible results or the GUI.
 
