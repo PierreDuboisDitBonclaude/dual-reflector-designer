@@ -1,0 +1,21 @@
+Optional NVIDIA GPU acceleration
+
+Dual Reflector Designer always supports CPU calculation and does not require
+an NVIDIA GPU. On a compatible NVIDIA system, the installer can enable the
+bundled CUDA runtime components used by the accelerated solver.
+
+The NVIDIA components are installed only after the user explicitly accepts
+the NVIDIA CUDA Toolkit EULA on a separate installer page. They are copied
+only into the Dual Reflector Designer installation directory. No permanent
+PATH change is made and no administrator rights are required.
+
+If acceleration is not selected, the license is not accepted, or runtime
+validation fails, installation continues and validated CPU modes remain
+available. The optional NVIDIA setup can be retried later from System and
+Diagnostics.
+
+NVIDIA CUDA Toolkit EULA:
+https://docs.nvidia.com/cuda/archive/12.8.1/eula/index.html
+
+NVIDIA components remain governed by NVIDIA's license and are not covered by
+the Dual Reflector Designer project license.

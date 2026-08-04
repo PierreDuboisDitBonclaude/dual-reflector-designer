@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the software and the public scientific references relevant to your calculation."
+title: "Dual Reflector Designer"
+type: software
+version: "0.1.0-beta.1"
+date-released: "2026-07-27"
+license: Apache-2.0
+authors:
+  - name: "Dual Reflector Designer contributors"
+keywords:
+  - reflector antenna
+  - physical optics
+  - diffraction
+  - MATLAB
+  - GNU Octave

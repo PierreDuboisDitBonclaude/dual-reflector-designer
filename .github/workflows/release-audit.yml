@@ -1,0 +1,17 @@
+name: Release audit
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run three-pass release audit
+        shell: powershell
+        run: .\release\Invoke-ReleaseAudit.ps1
+      - name: Build source and portable archives
+        shell: powershell
+        run: .\release\build_release.ps1 -SkipInstallers

@@ -1,0 +1,27 @@
+Optional NVIDIA GPU acceleration
+
+Dual Reflector Designer always supports CPU Serial and does not require an
+NVIDIA GPU. For the fastest cuFINUFFT path on a compatible NVIDIA GPU, the
+application needs two CUDA 12 runtime components:
+
+  - NVIDIA CUDA Runtime (cudart) 12.8.90
+  - NVIDIA cuFFT 11.3.3.83
+
+These components are not embedded in this installer. On the Select Additional
+Tasks page you may explicitly accept the NVIDIA CUDA EULA and request a
+download of approximately 185 MB. The installer then:
+
+  - downloads only from developer.download.nvidia.com;
+  - verifies NVIDIA's published SHA-256 checksum for each archive;
+  - installs only the required files inside this application directory;
+  - makes no permanent PATH change and needs no administrator rights.
+
+If you do not accept, cannot download, or do not have a compatible NVIDIA GPU,
+installation continues and CPU Serial remains available. The same optional
+operation can be started later from System and Diagnostics.
+
+NVIDIA CUDA EULA:
+https://docs.nvidia.com/cuda/archive/12.8.1/eula/index.html
+
+NVIDIA's components remain governed by NVIDIA's license and are not covered
+by the Dual Reflector Designer project license.

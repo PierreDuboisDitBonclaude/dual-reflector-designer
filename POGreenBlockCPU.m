@@ -1,0 +1,9 @@
+function result = POGreenBlockCPU(observation_block, source_points, ...
+        source_current, source_weight, phys, calculate_electric)
+%POGREENBLOCKCPU Evaluate one complete-source Green block on the CPU.
+
+    [E_block, H_block] = DyadicGreenElectric( ...
+        observation_block, source_points, source_current, source_weight, ...
+        phys, calculate_electric);
+    result = struct('E', E_block, 'H', H_block);
+end

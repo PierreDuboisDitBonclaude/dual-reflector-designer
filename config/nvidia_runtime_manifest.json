@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "platform": "windows-x86_64",
+  "cuda_redistribution_release": "12.8.1",
+  "redistribution_manifest": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_12.8.1.json",
+  "license": "https://docs.nvidia.com/cuda/archive/12.8.1/eula/index.html",
+  "download_size_bytes": 193606233,
+  "components": [
+    {
+      "id": "cuda_cudart",
+      "version": "12.8.90",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/cuda_cudart/windows-x86_64/cuda_cudart-windows-x86_64-12.8.90-archive.zip",
+      "sha256": "4a39058fd8519444a81cfc7ae055d136f48d1a31ffa41ae255b35b2edd61e13b",
+      "required_files": [
+        "cudart64_12.dll"
+      ]
+    },
+    {
+      "id": "libcufft",
+      "version": "11.3.3.83",
+      "url": "https://developer.download.nvidia.com/compute/cuda/redist/libcufft/windows-x86_64/libcufft-windows-x86_64-11.3.3.83-archive.zip",
+      "sha256": "cc6e0ba958cf23387b462017a24464c72bd901549046133f3d1ebcc3d7444c90",
+      "required_files": [
+        "cufft64_11.dll"
+      ]
+    }
+  ]
+}

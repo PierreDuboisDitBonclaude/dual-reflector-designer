@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "application_version": "0.1.0-beta.5",
+  "finufft_version": "2.5.1",
+  "finufft_source_commit": "679d9ae59fe0146c50da360e5a3fee70ae3aa646",
+  "packages": {
+    "matlab_windows_x64": {
+      "validated_runtime_releases": ["R2025b"],
+      "compatibility_policy": "Other 64-bit MATLAB releases are qualified locally. Unsupported native modules fall back to a passing MATLAB backend.",
+      "cpu_finufft": {
+        "files": [
+          "runtime/native/windows-x64/finufft.dll",
+          "third_party/finufft_runtime/matlab/finufft.mexw64"
+        ],
+        "status": "built"
+      },
+      "cuda_direct": {
+        "ptx_compute_capabilities": [5.0],
+        "native_compute_capabilities": [],
+        "status": "built"
+      },
+      "cufinufft_gpu": {
+        "files": [
+          "runtime/native/windows-x64/cufinufft.dll",
+          "third_party/finufft_runtime/matlab/cufinufft.mexw64"
+        ],
+        "native_compute_capabilities": [7.5, 8.0, 8.6, 8.9, 9.0, 12.0],
+        "ptx_compute_capabilities": [],
+        "runtime_dlls": ["cudart64_12.dll", "cufft64_11.dll"],
+        "status": "release_multi_architecture_native_blackwell"
+      }
+    },
+    "octave_windows_x64": {
+      "minimum_runtime_version": "9.2.0",
+      "validated_runtime_versions": ["10.3.0"],
+      "qt_requirement": "Qt 6",
+      "compatibility_policy": "GNU Octave 9.2 or newer is required. Version-specific native modules are enabled only after local qualification; otherwise a passing portable backend is selected.",
+      "cpu_finufft": {
+        "files": [
+          "native_cpu/build/octave-10.3.0/drd_native_cpu_oct.oct",
+          "runtime/native/windows-x64/finufft.dll"
+        ],
+        "status": "built_and_validated_for_octave_10_3"
+      },
+      "cuda_direct": {
+        "files": [
+          "octave_native/build/po_cuda_bridge_oct.oct",
+          "runtime/native/windows-x64/po_octave_cuda_bridge.dll"
+        ],
+        "native_compute_capabilities": [5.2, 7.5, 8.0, 8.6, 8.9, 9.0],
+        "ptx_compute_capabilities": [9.0],
+        "status": "built_and_validated_for_octave_10_3"
+      },
+      "cufinufft_gpu": {
+        "files": [
+          "runtime/native/windows-x64/cufinufft.dll"
+        ],
+        "native_compute_capabilities": [7.5, 8.0, 8.6, 8.9, 9.0, 12.0],
+        "ptx_compute_capabilities": [],
+        "runtime_dlls": ["cudart64_12.dll", "cufft64_11.dll"],
+        "status": "release_multi_architecture_native_blackwell"
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "application_version": "0.1.0-beta.5",
+  "components": [
+    {
+      "name": "HERAS",
+      "kind": "source-adaptation",
+      "version": "3d5bf68ae55e629b1dd018781d5e8fe2d5beb13e",
+      "license": "Apache-2.0",
+      "source": "https://github.com/Microwave-Antenna-Engineering-Group-HWU/HERAS",
+      "license_file": "licenses/HERAS-Apache-2.0.txt",
+      "included_paths": ["gaussian_beam.m"]
+    },
+    {
+      "name": "lgwt",
+      "kind": "source-adaptation",
+      "version": "File Exchange 4540, reviewed 2026-07-27",
+      "license": "BSD-2-Clause-style",
+      "source": "https://www.mathworks.com/matlabcentral/fileexchange/4540",
+      "license_file": "licenses/LGWT-BSD-2-Clause.txt",
+      "included_paths": ["lgwt.m"]
+    },
+    {
+      "name": "FINUFFT/cuFINUFFT",
+      "kind": "native-runtime-and-interface",
+      "version": "2.5.1",
+      "source_commit": "679d9ae59fe0146c50da360e5a3fee70ae3aa646",
+      "license": "Apache-2.0",
+      "source": "https://github.com/flatironinstitute/finufft",
+      "license_file": "licenses/FINUFFT-Apache-2.0.txt",
+      "notice_file": "licenses/FINUFFT-NOTICE.txt",
+      "included_paths": [
+        "third_party/finufft/include",
+        "third_party/finufft_runtime",
+        "runtime/native/windows-x64/finufft.dll",
+        "runtime/native/windows-x64/cufinufft.dll"
+      ]
+    },
+    {
+      "name": "XSIMD",
+      "kind": "statically-compiled-finufft-dependency",
+      "version": "6842624",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/xtensor-stack/xsimd",
+      "license_file": "licenses/XSIMD-BSD-3-Clause.txt"
+    },
+    {
+      "name": "DUCC0 FFT",
+      "kind": "statically-compiled-finufft-dependency",
+      "version": "ducc0_0_39_1",
+      "source_commit": "0c0525521bc56d1b7bef8eb97a6debb6a3bfd33c",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/mreineck/ducc",
+      "license_file": "licenses/DUCC0-FFT-BSD-3-Clause.txt"
+    },
+    {
+      "name": "NVIDIA CUDA Runtime and cuFFT",
+      "kind": "optional-separately-licensed-runtime",
+      "version": "CUDA redistributable 12.8.1",
+      "license": "NVIDIA-CUDA-EULA",
+      "source": "https://developer.download.nvidia.com/compute/cuda/redist/redistrib_12.8.1.json",
+      "license_file": "licenses/NVIDIA-CUDA-12.8-EULA.html",
+      "bundled_in_source": false,
+      "bundled_in_setup": true
+    },
+    {
+      "name": "GNU Octave struct package",
+      "kind": "application-local-octave-package",
+      "version": "1.0.18",
+      "license": "GPL-3.0-or-later",
+      "source": "https://gnu-octave.github.io/packages/struct/",
+      "license_file": "licenses/Octave-struct-1.0.18-GPL-3.0-or-later.txt",
+      "source_archive": "third_party/octave_packages/struct-1.0.18.tar.gz",
+      "sha256": "fccea7dd84c1104ed3babb47a28f05e0012a89c284f39ab094090450915294ce",
+      "included_paths": [
+        "runtime/octave-packages/octave-10.3.0/struct-1.0.18",
+        "third_party/octave_packages/struct-1.0.18.tar.gz"
+      ]
+    },
+    {
+      "name": "GNU Octave parallel package",
+      "kind": "application-local-octave-package",
+      "version": "4.0.2",
+      "license": "GPL-3.0-or-later",
+      "source": "https://gnu-octave.github.io/packages/parallel/",
+      "license_file": "licenses/Octave-parallel-4.0.2-GPL-3.0-or-later.txt",
+      "source_archive": "third_party/octave_packages/parallel-4.0.2.tar.gz",
+      "sha256": "1a0308ea4e2df8065f626164a94d842dd4db88a728a3c67284b93164dd33320b",
+      "included_paths": [
+        "runtime/octave-packages/octave-10.3.0/parallel-4.0.2",
+        "third_party/octave_packages/parallel-4.0.2.tar.gz"
+      ]
+    },
+    {
+      "name": "GNU Octave ocl package",
+      "kind": "application-local-octave-package",
+      "version": "1.2.4",
+      "license": "GPL-3.0-or-later",
+      "source": "https://gnu-octave.github.io/packages/ocl/",
+      "license_file": "licenses/Octave-ocl-1.2.4-GPL-3.0-or-later.txt",
+      "source_archive": "third_party/octave_packages/ocl-1.2.4.tar.gz",
+      "sha256": "ca66a1b737425f80f7ac13138549a158e636dfcc9c90fd1b98d134c4584ad0da",
+      "included_paths": [
+        "runtime/octave-packages/octave-10.3.0/ocl-1.2.4",
+        "third_party/octave_packages/ocl-1.2.4.tar.gz"
+      ]
+    },
+    {
+      "name": "Inno Setup",
+      "kind": "build-tool-only",
+      "license": "Inno-Setup-License",
+      "source": "https://github.com/jrsoftware/issrc",
+      "license_file": "licenses/INNO-SETUP-LICENSE.txt",
+      "bundled": false
+    }
+  ]
+}

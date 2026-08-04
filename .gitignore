@@ -1,0 +1,62 @@
+# User and editor files
+.DS_Store
+Thumbs.db
+*.asv
+*.autosave
+*~
+.vscode/
+.idea/
+
+# MATLAB and Octave generated data
+*.mat
+*.fig
+*.mex*
+*.oct
+octave-workspace
+
+# Native build output
+*.dll
+*.exe
+*.lib
+*.exp
+*.obj
+*.o
+*.ptx
+cuda/build/
+octave_native/build/
+
+# Simulation and benchmark output
+results/
+output/
+tmp/
+benchmarks/
+comparison_plots/
+*.log
+*.out
+*.tci
+
+# Release artifacts and local validation installs
+release/out/
+release/nvidia-bundle/
+*.cut
+*.tor
+*.tci
+*.out
+*.log
+*.mat
+*.fig
+*.xlsx
+*.xls
+*.ods
+*.csv
+*.tsv
+*.pcap
+*.pcapng
+benchmark-results/
+validation-results/
+diagnostics/
+validation/
+
+# User-local launcher state
+launcher.json
+hardware-profile.json

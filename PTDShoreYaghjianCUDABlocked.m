@@ -1,0 +1,49 @@
+function [E, H, backend_data] = PTDShoreYaghjianCUDABlocked( ...
+        targets, prepared, phys, settings, mode, observation_radius, ...
+        calculate_electric, calculate_magnetic, plan, options)
+%PTDSHOREYAGHJIANCUDABLOCKED Execute PTD target blocks with native CUDA.
+
+    cuda_dir = fullfile(fileparts(mfilename('fullpath')), 'cuda');
+    addpath(cuda_dir);
+    target_count = size(targets, 1);
+    if calculate_electric
+        E = complex(zeros(target_count, 3));
+    else
+        E = [];
+    end
+    if calculate_magnetic
+        H = complex(zeros(target_count, 3));
+    else
+        H = [];
+    end
+    timings = cell(plan.block_count, 1);
+    wall_timer = tic;
+    for block_index = 1:plan.block_count
+        rows = plan.ranges(block_index, 1):plan.ranges(block_index, 2);
+        if strcmp(options.environment, 'octave')
+            [E_block, H_block, timings{block_index}] = ...
+                PTDShoreYaghjianCUDAOctave( ...
+                targets(rows, :), prepared, phys, settings, mode, ...
+                observation_radius, calculate_electric, ...
+                calculate_magnetic);
+        else
+            [E_block, H_block, timings{block_index}] = ...
+                PTDShoreYaghjianCUDAMATLAB( ...
+                targets(rows, :), prepared, phys, settings, mode, ...
+                observation_radius, calculate_electric, ...
+                calculate_magnetic, 64);
+        end
+        if calculate_electric
+            E(rows, :) = E_block;
+        end
+        if calculate_magnetic
+            H(rows, :) = H_block;
+        end
+    end
+    backend_data = struct( ...
+        'method', 'ptd_cuda_direct_f64', ...
+        'precision', 'double', ...
+        'block_count', plan.block_count, ...
+        'wall_seconds', toc(wall_timer), ...
+        'blocks', {timings});
+end

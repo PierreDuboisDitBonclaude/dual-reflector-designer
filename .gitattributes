@@ -1,0 +1,14 @@
+* text=auto
+*.m text eol=lf whitespace=-blank-at-eof
+*.md text eol=lf
+*.json text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.iss text eol=crlf
+*.dll binary
+*.oct binary
+*.mexw64 binary
+*.ptx binary
+licenses/*.html -whitespace
+third_party/** -whitespace

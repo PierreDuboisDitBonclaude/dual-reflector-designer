@@ -1,0 +1,24 @@
+Dual Reflector Designer
+Copyright 2026 Dual Reflector Designer contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This distribution contains or uses separately licensed components:
+
+* The complex-source-point Gaussian near-field implementation in
+  gaussian_beam.m is adapted from the public HERAS project. HERAS is
+  licensed under Apache-2.0 and is credited in that source file.
+* FINUFFT and cuFINUFFT are Copyright (C) 2017-2026 The Simons
+  Foundation, Inc. and are licensed under Apache-2.0.
+* The FINUFFT Windows CPU library includes XSIMD and DUCC0 FFT components
+  under their BSD-3-Clause terms.
+* lgwt.m is based on the Legendre-Gauss quadrature code by Greg von
+  Winckel and is distributed under its BSD-2-Clause-style terms.
+* Optional NVIDIA CUDA runtime libraries are NVIDIA software and remain
+  subject to the NVIDIA CUDA Toolkit EULA.
+* Application-local GNU Octave struct, parallel, and ocl packages are
+  distributed under GPL-3.0-or-later. Their complete source archives
+  and license texts accompany the binaries.
+
+Complete notices, versions, source links, and license texts are provided
+in THIRD_PARTY_NOTICES.md, THIRD_PARTY_COMPONENTS.json, and licenses/.
