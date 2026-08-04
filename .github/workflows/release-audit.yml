@@ -9,9 +9,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run three-pass release audit
+      - name: Export committed source
         shell: powershell
-        run: .\release\Invoke-ReleaseAudit.ps1
-      - name: Build source and portable archives
+        run: |
+          git archive --format=zip --output=release-audit-source.zip HEAD
+          Expand-Archive -LiteralPath release-audit-source.zip -DestinationPath release-audit-source
+      - name: Run release audit
         shell: powershell
-        run: .\release\build_release.ps1 -SkipInstallers
+        run: .\release\Invoke-ReleaseAudit.ps1 -Root .\release-audit-source -ReportPath .\repository-audit.json
