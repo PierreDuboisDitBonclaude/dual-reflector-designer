@@ -227,6 +227,15 @@ function Copy-SetupRuntimeFiles {
     Copy-Item -Path (Join-Path $bundleRoot '*') -Destination $nvidiaDestination -Recurse -Force
 }
 
+function Set-AuditRootLabel {
+    param([string]$ReportPath, [string]$Label)
+    $report = Get-Content -LiteralPath $ReportPath -Raw | ConvertFrom-Json
+    $report.roots = @($Label)
+    $json = $report | ConvertTo-Json -Depth 8
+    [System.IO.File]::WriteAllText(
+        $ReportPath, $json, [System.Text.UTF8Encoding]::new($false))
+}
+
 Reset-Directory $OutputRoot
 $stagingRoot = Join-Path $OutputRoot '_staging'
 $repositoryRoot = Join-Path $OutputRoot 'GitHub-Repository'
@@ -248,6 +257,8 @@ $repoAuditPath = Join-Path $OutputRoot 'repository-audit.json'
 $payloadAuditPath = Join-Path $OutputRoot 'setup-payload-audit.json'
 & $auditScript -Root $repositoryRoot -ReportPath $repoAuditPath | Out-Null
 & $auditScript -Root $payloadRoot -ReportPath $payloadAuditPath | Out-Null
+Set-AuditRootLabel $repoAuditPath 'GitHub-Repository'
+Set-AuditRootLabel $payloadAuditPath 'SetupPayload'
 
 $sourceZip = Join-Path $OutputRoot "DualReflectorDesigner-$Version-Source.zip"
 Compress-Archive -Path (Join-Path $repositoryRoot '*') -DestinationPath $sourceZip -CompressionLevel Optimal
