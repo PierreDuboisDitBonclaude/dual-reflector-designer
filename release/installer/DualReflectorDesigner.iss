@@ -19,14 +19,18 @@
 
 #ifdef ValidationBuild
 #define UninstallableValue "no"
+#define RegisterUninstaller "no"
 #else
 #define UninstallableValue "yes"
+#define RegisterUninstaller "not IsLocalQualification"
 #endif
 
 [Setup]
 AppId={{8EE78BA7-6F17-4D14-9EC6-2715B83BBA39}
 AppName=Dual Reflector Designer
 AppVersion={#AppVersion}
+VersionInfoVersion=0.1.0.32
+VersionInfoProductTextVersion={#AppVersion} rev. 32
 AppVerName=Dual Reflector Designer {#AppVersion}
 AppPublisher=Dual Reflector Designer project
 DefaultDirName={localappdata}\Programs\Dual Reflector Designer
@@ -34,7 +38,7 @@ DefaultGroupName=Dual Reflector Designer
 UninstallDisplayName=Dual Reflector Designer
 UninstallDisplayIcon={app}\assets\{#ShortcutIconName}
 Uninstallable={#UninstallableValue}
-CreateUninstallRegKey={#UninstallableValue}
+CreateUninstallRegKey={#RegisterUninstaller}
 OutputDir={#ReleaseOutput}
 OutputBaseFilename={#OutputBaseName}
 SetupIconFile={#ProjectRoot}\assets\drd-icon.ico
@@ -150,7 +154,7 @@ english.LaunchProgram=Launch Dual Reflector Designer
 german.LaunchProgram=Dual Reflector Designer starten
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:DesktopTask}"; GroupDescription: "{cm:DesktopGroup}"
+Name: "desktopicon"; Description: "{cm:DesktopTask}"; GroupDescription: "{cm:DesktopGroup}"; Check: not IsLocalQualification
 Name: "nvidiaacceleration"; Description: "{cm:NvidiaTask}"; GroupDescription: "{cm:NvidiaGroup}"; Check: ShouldOfferNvidia
 
 [Files]
@@ -159,11 +163,16 @@ Source: "{#PayloadRoot}\assets\drd-icon.ico"; DestDir: "{app}\assets"; DestName:
 
 #ifndef ValidationBuild
 [Icons]
-Name: "{group}\Dual Reflector Designer"; Filename: "{app}\Start Dual Reflector Designer.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"
-Name: "{group}\Dual Reflector Designer - GNU Octave"; Filename: "{app}\Start Dual Reflector Designer.cmd"; Parameters: "-Runtime octave"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: HasOctaveSelection
-Name: "{group}\Dual Reflector Designer - MATLAB"; Filename: "{app}\Start Dual Reflector Designer.cmd"; Parameters: "-Runtime matlab"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: HasMatlabSelection
+Name: "{group}\Dual Reflector Designer"; Filename: "{app}\Start Dual Reflector Designer.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: not IsLocalQualification
+Name: "{group}\Dual Reflector Designer - GNU Octave"; Filename: "{app}\Start Dual Reflector Designer.cmd"; Parameters: "-Runtime octave"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: not IsLocalQualification and HasOctaveSelection
+Name: "{group}\Dual Reflector Designer - MATLAB"; Filename: "{app}\Start Dual Reflector Designer.cmd"; Parameters: "-Runtime matlab"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: not IsLocalQualification and HasMatlabSelection
 Name: "{autodesktop}\Dual Reflector Designer"; Filename: "{app}\Start Dual Reflector Designer.cmd"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Tasks: desktopicon
-Name: "{group}\Uninstall Dual Reflector Designer"; Filename: "{uninstallexe}"; IconFilename: "{app}\assets\{#ShortcutIconName}"
+Name: "{group}\Uninstall Dual Reflector Designer"; Filename: "{uninstallexe}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: not IsLocalQualification
+; Do not use {group} for an isolated install: a previous registration can select the user's real group.
+Name: "{userprograms}\Dual Reflector Designer - Local Qualification\Dual Reflector Designer"; Filename: "{app}\Start Dual Reflector Designer.cmd"; Parameters: "{code:LauncherArguments}"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: IsLocalQualification
+Name: "{userprograms}\Dual Reflector Designer - Local Qualification\Dual Reflector Designer - GNU Octave"; Filename: "{app}\Start Dual Reflector Designer.cmd"; Parameters: "{code:LauncherArguments|octave}"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: IsLocalQualification and HasOctaveSelection
+Name: "{userprograms}\Dual Reflector Designer - Local Qualification\Dual Reflector Designer - MATLAB"; Filename: "{app}\Start Dual Reflector Designer.cmd"; Parameters: "{code:LauncherArguments|matlab}"; WorkingDir: "{app}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: IsLocalQualification and HasMatlabSelection
+Name: "{userprograms}\Dual Reflector Designer - Local Qualification\Uninstall Dual Reflector Designer"; Filename: "{uninstallexe}"; IconFilename: "{app}\assets\{#ShortcutIconName}"; Check: IsLocalQualification
 
 [Run]
 Filename: "{app}\Start Dual Reflector Designer.cmd"; Description: "{cm:LaunchProgram}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent; Check: HasAnyRuntime
@@ -188,6 +197,36 @@ var
 function CommandLineValue(const Name: String): String;
 begin
   Result := ExpandConstant('{param:' + Name + '|}');
+end;
+
+function IsLocalQualification: Boolean;
+begin
+  Result := CommandLineValue('QUALIFICATION') = '1';
+end;
+
+function LauncherArguments(Runtime: String): String;
+begin
+  Result := '';
+  if Runtime <> '' then Result := '-Runtime ' + Runtime;
+  if IsLocalQualification then Result := Trim(Result +
+    ' -ConfigPathOverride "' + CommandLineValue('CONFIGPATH') + '"');
+end;
+
+function InitializeSetup: Boolean;
+var
+  Target, Config: String;
+begin
+  Result := True;
+  if not IsLocalQualification then exit;
+  Target := CommandLineValue('DIR');
+  Config := CommandLineValue('CONFIGPATH');
+  { Keep the real user's registration, profile and shortcuts intact. }
+  Result := WizardSilent and (Copy(Target, 2, 2) = ':\') and
+    (Copy(Config, 2, 2) = ':\') and not DirExists(Target) and
+    not FileExists(Target) and not FileExists(Config) and
+    (CommandLineValue('GROUP') = 'Dual Reflector Designer - Local Qualification') and
+    not DirExists(ExpandConstant('{userprograms}\Dual Reflector Designer - Local Qualification'));
+  if not Result then Log('Local qualification requires a fresh directory, profile, and dedicated Start menu group.');
 end;
 
 function IsFalseParameter(const Name: String): Boolean;

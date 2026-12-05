@@ -50,6 +50,16 @@ diagnostic values.
 
 ## Qualification
 
+Revision 32 also corrects the project loader: it now applies the existing
+convergence-controls state, clears the previous result displays, and only
+then confirms that the project loaded. Invalid geometry in a saved design
+is reported without replacing the previous design. Invalid form values
+cannot be saved or used to start a new calculation. The suggested new MAT
+filename uses the current revision; existing filenames are not changed.
+In GNU Octave, closing the designer
+detaches queued plot-layout listeners before their axes are destroyed.
+Neither correction changes a field formula or the project format.
+
 An independent 85-decimal-digit calculation checked complex E and H in both
 field models and cone powers, including taper angles from 0.00001 to 120
 degrees, boresight, off-axis and back directions. At -12 dB taper the

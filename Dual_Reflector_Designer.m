@@ -39,6 +39,7 @@ function varargout = Dual_Reflector_Designer( ...
     handles = struct();
     handles.system_type = initial_system_type;
     handles.input_mode = 'zwischenfokus';
+    handles.design_inputs_valid = false;
     handles.current_result = [];
     handles.current_model = [];
     handles.current_raytrace_power = [];
@@ -307,6 +308,20 @@ function varargout = Dual_Reflector_Designer( ...
         % release the many nested GUI controls afterward.
         set(source, 'Visible', 'off');
         drawnow();
+        if exist('OCTAVE_VERSION', 'builtin')
+            % Qt posts tight-inset layout events. Drain them with the axes
+            % and legends still valid, before Octave dismantles either.
+            legend_axes = findall(source, 'Type', 'axes', 'Tag', 'legend');
+            if ~isempty(legend_axes)
+                plot_axes = findall(source, 'Type', 'axes');
+                for ax = plot_axes(:).'
+                    dellistener(ax, 'tightinset');
+                end
+                drawnow();
+                delete(legend_axes);
+                drawnow();
+            end
+        end
         try
             uiresume(source);
         catch
@@ -2591,7 +2606,7 @@ function varargout = Dual_Reflector_Designer( ...
         update_gui();
     end
 
-    function update_gui()
+    function update_gui(throw_on_error)
         try
             inputs = struct();
             inputs.D1 = read_number(handles.inputs.D1);
@@ -2641,8 +2656,13 @@ function varargout = Dual_Reflector_Designer( ...
             po_itu_mask_changed([], []);
             draw_system(handles.ray_axes_system, result);
             mark_results_stale();
+            handles.design_inputs_valid = true;
             set(handles.status, 'String', '');
         catch err
+            handles.design_inputs_valid = false;
+            if nargin > 0 && throw_on_error
+                rethrow(err);
+            end
             set(handles.status, 'String', ['Error: ', err.message]);
         end
     end
@@ -3324,7 +3344,7 @@ function varargout = Dual_Reflector_Designer( ...
     end
 
     function calculate_po_convergence(~, ~)
-        if isempty(handles.current_result) || isempty(handles.current_model)
+        if ~handles.design_inputs_valid || isempty(handles.current_result) || isempty(handles.current_model)
             set(handles.po_status, 'String', ...
                 'No valid design is available.');
             return;
@@ -3794,13 +3814,14 @@ function varargout = Dual_Reflector_Designer( ...
     end
 
     function safe_design(~, ~)
-        if isempty(handles.current_result) || isempty(handles.current_model)
+        if ~handles.design_inputs_valid || isempty(handles.current_result) || isempty(handles.current_model)
             set(handles.status, 'String', 'No valid design is available.');
             return;
         end
 
-        default_name = [handles.current_result.system_type, ...
-            '_design_rev22.mat'];
+        version_info = DRDVersion();
+        default_name = sprintf('%s_design_rev%d.mat', ...
+            handles.current_result.system_type, version_info.revision);
 
         [file_name, folder_name] = uiputfile( ...
             {'*.mat', 'MAT file (*.mat)'}, ...
@@ -3853,20 +3874,41 @@ function varargout = Dual_Reflector_Designer( ...
             package = loaded.design_package;
             validate_design_package(package);
 
-            set_system_defaults(package.system_type);
+            previous_controls = DRDDesignControlState(handles.fig);
+            previous_type = handles.system_type;
+            previous_mode = handles.input_mode;
+            previous_phase = handles.feed_phase_reference;
+            previous_valid = handles.design_inputs_valid;
+            previous_revision = handles.design_revision;
+            previous_result = handles.current_result;
+            previous_model = handles.current_model;
             if package.schema_version==1
-                handles.feed_phase_reference='drd_legacy';
+                phase = 'drd_legacy';
             else
-                handles.feed_phase_reference=package.feed_phase_reference;
+                phase = package.feed_phase_reference;
             end
-            handles.input_mode = package.input_mode;
-            restore_design_control_state(package.control_state);
-            update_input_availability();
-            update_gui();
+            try
+                apply_design_controls(package.system_type, package.input_mode, ...
+                    phase, package.control_state);
+                update_gui(true);
+            catch input_error
+                % Do not clear the previous solution or leave a half-loaded
+                % design on screen when the archived settings are invalid.
+                apply_design_controls(previous_type, previous_mode, ...
+                    previous_phase, previous_controls);
+                if handles.design_revision ~= previous_revision && previous_valid
+                    update_gui();
+                end
+                handles.current_result = previous_result;
+                handles.current_model = previous_model;
+                handles.design_revision = previous_revision;
+                handles.design_inputs_valid = previous_valid;
+                rethrow(input_error);
+            end
             update_po_phi_rule_controls();
             update_po_edge_integration_controls();
             update_po_execution_controls();
-            update_po_convergence_controls();
+            apply_po_convergence_feature_state();
             update_po_signal_controls();
             update_po_symmetry_controls(false);
             po_itu_mask_changed([], []);
@@ -3907,6 +3949,16 @@ function varargout = Dual_Reflector_Designer( ...
         end
     end
 
+    function apply_design_controls(system_type, input_mode, phase, controls)
+        set_system_defaults(system_type);
+        handles.input_mode = input_mode;
+        handles.feed_phase_reference = phase;
+        DRDDesignControlState(handles.fig, controls);
+        update_input_availability();
+        update_input_mode_colors();
+        update_po_edge_integration_controls();
+    end
+
     function package = build_design_package()
         package = struct();
         package.format_id = 'dual_reflector_designer_design';
@@ -3917,7 +3969,7 @@ function varargout = Dual_Reflector_Designer( ...
         package.saved_at = datestr(now, 'yyyy-mm-dd HH:MM:SS');
         package.system_type = handles.system_type;
         package.input_mode = handles.input_mode;
-        package.control_state = capture_design_control_state();
+        package.control_state = DRDDesignControlState(handles.fig);
         package.display_summary = capture_design_display_summary();
         package.result = handles.current_result;
         package.model = handles.current_model;
@@ -3958,60 +4010,6 @@ function varargout = Dual_Reflector_Designer( ...
         end
     end
 
-    function state = capture_design_control_state()
-        controls = findall(handles.fig, 'Type', 'uicontrol');
-        state = struct('tag', {}, 'style', {}, 'string', {}, ...
-            'value', {}, 'selected_string', {});
-        supported_styles = {'edit', 'popupmenu', 'checkbox', ...
-            'radiobutton', 'togglebutton'};
-        for control_index = 1:numel(controls)
-            tag = char(get(controls(control_index), 'Tag'));
-            style = lower(char(get(controls(control_index), 'Style')));
-            if isempty(tag) || ~any(strcmp(style, supported_styles)) || ...
-                    excluded_design_control_tag(tag)
-                continue;
-            end
-            entry = struct();
-            entry.tag = tag;
-            entry.style = style;
-            entry.string = get(controls(control_index), 'String');
-            entry.value = get(controls(control_index), 'Value');
-            entry.selected_string = selected_control_string( ...
-                controls(control_index));
-            state(end + 1) = entry; %#ok<AGROW>
-        end
-        if ~isempty(state)
-            [~, order] = sort({state.tag});
-            state = state(order);
-        end
-    end
-
-    function excluded = excluded_design_control_tag(tag)
-        excluded = strncmp(tag, 'po_compare_enabled_', 19) || ...
-            strncmp(tag, 'po_compare_dataset_', 19) || ...
-            strcmp(tag, 'po_phi_cut_selector') || ...
-            strcmp(tag, 'po_zoom_toggle');
-    end
-
-    function text_value = selected_control_string(control)
-        style = lower(char(get(control, 'Style')));
-        strings = get(control, 'String');
-        if strcmp(style, 'popupmenu')
-            index = round(get(control, 'Value'));
-            if iscell(strings)
-                index = min(max(1, index), numel(strings));
-                text_value = char(strings{index});
-            else
-                index = min(max(1, index), size(strings, 1));
-                text_value = strtrim(strings(index, :));
-            end
-        elseif ischar(strings)
-            text_value = strings;
-        else
-            text_value = '';
-        end
-    end
-
     function validate_design_package(package)
         required = {'format_id', 'schema_version', 'system_type', ...
             'input_mode', 'control_state'};
@@ -4039,55 +4037,6 @@ function varargout = Dual_Reflector_Designer( ...
         end
     end
 
-    function restore_design_control_state(state)
-        for state_index = 1:numel(state)
-            target = findall(handles.fig, 'Type', 'uicontrol', ...
-                'Tag', state(state_index).tag);
-            if isempty(target)
-                continue;
-            end
-            target = target(1);
-            style = lower(char(get(target, 'Style')));
-            if strcmp(style, 'edit')
-                set(target, 'String', state(state_index).string);
-            elseif strcmp(style, 'popupmenu')
-                strings = get(target, 'String');
-                selected = state(state_index).selected_string;
-                match = popup_string_index(strings, selected);
-                if isempty(match)
-                    maximum = popup_string_count(strings);
-                    match = min(max(1, round(state(state_index).value)), ...
-                        maximum);
-                end
-                set(target, 'Value', match);
-            elseif any(strcmp(style, ...
-                    {'checkbox', 'radiobutton', 'togglebutton'}))
-                set(target, 'Value', logical(state(state_index).value));
-            end
-        end
-    end
-
-    function index = popup_string_index(strings, selected)
-        index = [];
-        if iscell(strings)
-            matches = find(strcmp(strings, selected), 1);
-        else
-            matches = find(strcmp(cellstr(strings), selected), 1);
-        end
-        if ~isempty(matches)
-            index = matches;
-        end
-    end
-
-    function count = popup_string_count(strings)
-        if iscell(strings)
-            count = numel(strings);
-        else
-            count = size(strings, 1);
-        end
-        count = max(1, count);
-    end
-
     function value = design_control_string(state, tag, fallback)
         value = fallback;
         if isempty(state)
@@ -4104,7 +4053,7 @@ function varargout = Dual_Reflector_Designer( ...
     end
 
     function calculate_raytracing(~, ~)
-        if isempty(handles.current_result) || isempty(handles.current_model)
+        if ~handles.design_inputs_valid || isempty(handles.current_result) || isempty(handles.current_model)
             set_ray_status('No valid design is available.', 'error');
             return;
         end
@@ -4247,7 +4196,7 @@ function varargout = Dual_Reflector_Designer( ...
     end
 
     function calculate_physical_optics(~, ~)
-        if isempty(handles.current_result) || isempty(handles.current_model)
+        if ~handles.design_inputs_valid || isempty(handles.current_result) || isempty(handles.current_model)
             set(handles.po_status, 'String', 'No valid design is available.');
             return;
         end

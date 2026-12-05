@@ -50,3 +50,17 @@ This keeps the source repository small while preserving the installer, source ar
 Application M-files are selected by `release/product-files.txt`. Runtime and native files are copied by narrowly scoped groups in the build script. No historical revisions, local results, screenshots, private documents, ad hoc benchmark scripts or test directories are copied.
 
 `release/Invoke-ReleaseAudit.ps1` audits the curated output, not the development workspace.
+
+## Local Acceptance of the Shipping Installer
+
+Use the actual release EXE for acceptance. For a side-by-side installation,
+pass `/VERYSILENT /QUALIFICATION=1`, an absolute `/DIR` that does not
+exist yet, a fresh absolute `/CONFIGPATH`, and
+`/GROUP="Dual Reflector Designer - Local Qualification"`. It uses the
+normal file installation, runtime probes, shortcuts and uninstaller. The
+separate Start menu group and launcher profile protect an existing
+installation. No desktop shortcut or Apps and Features registry entry is
+created in this mode; the separate directory contains a normal uninstaller.
+Uninstall the qualification copy before repeating a fresh installation.
+Without that explicit switch, the existing public upgrade identity is used.
+

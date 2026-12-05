@@ -298,7 +298,7 @@ $report = @(
     '# Dual Reflector Designer Release Validation', '',
     "- Version: $Version",
     "- Built UTC: $([DateTime]::UtcNow.ToString('u'))",
-    '- Release source: public Dual Reflector Designer, revision 31 (Gaussian feed correction)',
+    '- Release source: public Dual Reflector Designer, revision 32 (Gaussian feed and GUI lifecycle corrections)',
     "- Public repository files: $((Get-ChildItem -LiteralPath $repositoryRoot -Recurse -File).Count)",
     "- Setup payload files: $((Get-ChildItem -LiteralPath $payloadRoot -Recurse -File).Count)",
     '- Public repository audit: passed',

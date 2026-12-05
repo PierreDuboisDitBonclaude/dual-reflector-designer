@@ -159,3 +159,4 @@ SphericalCutProject.m
 SphericalCutReadFile.m
 SphericalCutWritePattern.m
 start_drd.m
+DRDDesignControlState.m
