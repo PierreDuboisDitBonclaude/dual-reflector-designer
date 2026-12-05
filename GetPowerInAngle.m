@@ -1,6 +1,6 @@
 function [power_in_angle, convergence] = GetPowerInAngle( ...
     taper_db, theta_half_deg, radius, phys, initial_N, max_refinements, ...
-    verbose, beam_half_angle_deg)
+    verbose, beam_half_angle_deg, target_power)
 %GETPOWERINANGLE Integrate Gaussian-beam power inside a half angle.
 %
 %   power_in_angle = GetPowerInAngle(taper_db, theta_half_deg, radius, phys)
@@ -53,7 +53,41 @@ function [power_in_angle, convergence] = GetPowerInAngle( ...
         error('beam_half_angle_deg must be in the interval (0, 180].');
     end
 
+    if nargin<9, target_power=[]; end  % preserve historical raw-watt API
+    scale=GaussianFeedScale(taper_db,beam_half_angle_deg,phys,4*pi);
+    if ~isempty(target_power) && (~isreal(target_power) || ~isscalar(target_power) || ...
+            ~isfinite(target_power) || target_power<=0)
+        error('DRD:GaussianPower','target_power must be a positive finite scalar or empty.');
+    end
     relative_tolerance = 1e-6;
+    if abs(scale.kb)>128
+        % Integrate the same angular power analytically when a finite
+        % full-sphere grid would undersample the narrow lobe.
+        inv_x=0.5/abs(scale.kb);
+        q=(2*sin(theta_half_deg*(pi/360))^2)/inv_x;
+        if scale.kb>0
+            fraction=(gammainc(q,1)-inv_x*gammainc(q,2)+ ...
+                (0.5*inv_x^2)*gammainc(q,3))/(1-inv_x+0.5*inv_x^2);
+            log_fraction=log(fraction);
+        else
+            u=(2*sin((180-theta_half_deg)*(pi/360))^2)/inv_x;
+            % Integrate from u to u+q without subtracting two tiny tails.
+            if u>1e150
+                log_fraction=2*log(u)-log(2)+log(gammainc(q,1))-u;
+            else
+                log_fraction=log(0.5*u^2*gammainc(q,1)+u*gammainc(q,2)+gammainc(q,3))-u;
+            end
+        end
+        if isempty(target_power), log_total=scale.log_unnormalized_power; else, log_total=log(target_power); end
+        power_in_angle=exp(log_total+log_fraction);
+        if ~isfinite(power_in_angle)
+            error('DRD:GaussianRange','Unnormalized cap power exceeds numeric range; specify target_power.');
+        end
+        convergence=struct('converged',true,'method','analytic_gaussian_cap','refinements',0, ...
+            'N',0,'power',power_in_angle,'relative_change',NaN,'relative_tolerance',relative_tolerance, ...
+            'theta_endpoint_deg',theta_half_deg,'beam_half_angle_deg',beam_half_angle_deg);
+        return;
+    end
 
     N_history = zeros(max_refinements, 1);
     power_history = zeros(max_refinements, 1);
@@ -77,7 +111,7 @@ function [power_in_angle, convergence] = GetPowerInAngle( ...
         % #################################################################
 
         gaussian_beam = gaussian_far( ...
-            taper_db, beam_half_angle_deg, radius, phys, angle_grid);
+            taper_db, beam_half_angle_deg, radius, phys, angle_grid,target_power);
 
         current_power = get_power(gaussian_beam, angle_grid, radius);
 
@@ -156,16 +190,15 @@ function grid = generate_grid_in_angle(N, theta_half_deg)
     [x, w] = clenshaw_curtis_weights(ts);
 
     theta_half = theta_half_deg * pi / 180;
-    mu_min = cos(theta_half);
 
     % #####################################################################
     % # LINEAR CLENSHAW-CURTIS INTERVAL TRANSFORMATION
     % #####################################################################
 
-    interval_scale = (1 - mu_min) / 2;
-    interval_center = (1 + mu_min) / 2;
-
-    mu = interval_center + interval_scale * x;
+    interval_scale = sin(theta_half/2)^2;
+    half_chord = sqrt(max(0,(1-x)/2))*sin(theta_half/2);
+    theta = 2*asin(min(1,half_chord));
+    mu = cos(theta);
     wmu = interval_scale * w;
 
     % #####################################################################
@@ -173,12 +206,11 @@ function grid = generate_grid_in_angle(N, theta_half_deg)
     % #####################################################################
 
     dphi = 2 * pi / ps;
-    dmu = (1 - mu_min) / (ts - 1);
-    theta = acos(mu);
+    dmu = 2*interval_scale / (ts - 1);
     phi = (0:ps-1).' * dphi;
 
     [mu_grid, phi_grid] = meshgrid(mu, phi);
-    theta_grid = acos(mu_grid);
+    theta_grid = repmat(theta(:).',numel(phi),1);
     theta_grid_lin = theta_grid(:).';
     mu_grid_lin = mu_grid(:).';
     phi_grid_lin = phi_grid(:).';

@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProjectRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$Version = '0.1.0-beta.5'
+$Version = '0.1.0-beta.6'
 if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
     $OutputRoot = Join-Path $PSScriptRoot 'out'
 }
@@ -298,43 +298,16 @@ $report = @(
     '# Dual Reflector Designer Release Validation', '',
     "- Version: $Version",
     "- Built UTC: $([DateTime]::UtcNow.ToString('u'))",
-    '- Release source: Revision 30 (publishing copy of the preserved Revision 29 application state)',
+    '- Release source: public Dual Reflector Designer, revision 31 (Gaussian feed correction)',
     "- Public repository files: $((Get-ChildItem -LiteralPath $repositoryRoot -Recurse -File).Count)",
     "- Setup payload files: $((Get-ChildItem -LiteralPath $payloadRoot -Recurse -File).Count)",
     '- Public repository audit: passed',
     '- Setup payload audit: passed',
     '- Public payload policy: no ad hoc test scripts, private benchmarks, generated results, screenshots, CUT files, spreadsheets or proprietary manuals', '',
-    '## Clean Setup Validation', '',
-    '| Path | Runtime and host | Result |',
-    '| --- | --- | --- |',
-    '| GNU Octave Setup | GNU Octave 10.3.0, Qt 6.7.3, Windows 11 Pro, 20 logical CPU threads, NVIDIA RTX 2070 SUPER (compute capability 7.5, 8192 MB) | Setup, qualification and Quick benchmark passed |',
-    '| MATLAB Setup | MATLAB R2025b, Windows 11 Pro, 20 logical CPU threads, NVIDIA RTX 2070 SUPER | Setup, qualification and Quick benchmark passed |',
-    '| NVIDIA runtime option | GNU Octave 10.3.0 with application-local CUDA runtime and cuFFT redistributables | License consent, installation and qualification passed |',
-    '| Minimum Octave policy | GNU Octave 9.2 or newer with Qt 6 | Safe CPU fallback exercised; version-specific native modules remain qualification-gated |', '',
-    'The same editable M-files are installed for MATLAB and GNU Octave. MATLAB itself and NVIDIA display drivers are not distributed.', '',
-    '## Numerical Qualification', '',
-    'All optional modes were compared with the serial CPU reference before benchmarking. The following maximum relative errors were observed on the validation host:', '',
-    '| Runtime | Backend | Maximum relative error |',
-    '| --- | --- | ---: |',
-    '| GNU Octave 10.3 | CPU Parallel | 1.465e-15 |',
-    '| GNU Octave 10.3 | Generic GPU | 3.231e-15 |',
-    '| GNU Octave 10.3 | Native CUDA direct | 8.022e-15 |',
-    '| GNU Octave 10.3 | Native CUDA plus cuFINUFFT | 9.376e-12 |', '',
-    'MATLAB R2025b and GNU Octave 10.3 passed clean silent Setup runs, numerical backend qualification and the Quick installation benchmark. Both installed launchers selected the requested runtime correctly.', '',
-    '## Quick Benchmark', '',
-    'The Quick workload used 2400 sources, 800 observation points and 10000 far-field points. Times are representative only of the validation host and are not universal performance claims.', '',
-    '| Runtime | Complete Quick benchmark [s] | Persisted recommendation |',
-    '| --- | ---: | --- |',
-    '| GNU Octave 10.3 | 17.015 | Native CUDA plus double-precision NUFFT |',
-    '| MATLAB R2025b | 18.227 | Native CUDA plus double-precision NUFFT |', '',
-    'Every listed result passed qualification on the validation host. The persisted recommendation is chosen per runtime and hardware; it is not hard-coded into the public source.', '',
-    '## Scope And Limitations', '',
-    '- Windows 10 and Windows 11 x64 are the release targets.',
-    '- GNU Octave 10.3.0 is the primary fully validated Octave runtime.',
-    '- The complete MATLAB Setup workflow was validated with R2025b; other recent 64-bit MATLAB releases require local qualification.',
-    '- One NVIDIA RTX 2070 SUPER host cannot establish compatibility with every supported Windows, CPU, GPU, driver or MATLAB combination.',
-    '- Missing or rejected accelerators fall back to a passing portable backend; scientific equations and GUI behavior are not changed by release adaptation.',
-    '- Revision 29 remains the preserved application state. Release engineering was performed only in Revision 30.'
+    '## Scope', '',
+    'The two audits above verify package contents, not electromagnetic accuracy or GUI behavior.',
+    'The numerical tests, project migration and compatibility limits for this revision are documented in docs/GAUSSIAN_BETA6.md.',
+    'The setup contains the same editable Gaussian source for MATLAB and GNU Octave. No propagation kernels, third-party runtimes or drivers were changed in this revision.'
 )
 [System.IO.File]::WriteAllLines($reportPath, $report, [System.Text.UTF8Encoding]::new($false))
 

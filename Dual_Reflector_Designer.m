@@ -2501,6 +2501,7 @@ function varargout = Dual_Reflector_Designer( ...
 
     function set_system_defaults(system_type)
         handles.system_type = system_type;
+        handles.feed_phase_reference = 'standard_180';
         set(handles.inputs.feed_taper_db, 'String', '-12');
         set(handles.inputs.frequency_hz, 'String', '2');
 
@@ -2601,6 +2602,7 @@ function varargout = Dual_Reflector_Designer( ...
             inputs.feed_taper_db = read_number(handles.inputs.feed_taper_db);
             inputs.frequency_hz = 1e9 * read_number(handles.inputs.frequency_hz);
             inputs.feed_field_model = selected_feed_field_model();
+            inputs.feed_phase_reference = handles.feed_phase_reference;
             inputs.feed_polarization = selected_feed_polarization();
             inputs.hole_in_main = logical( ...
                 get(handles.inputs.hole_in_main, 'Value'));
@@ -2615,6 +2617,7 @@ function varargout = Dual_Reflector_Designer( ...
             result = conic_telescope_calculate_v2(handles.system_type, inputs);
             result.inputs.feed_taper_db = inputs.feed_taper_db;
             result.inputs.feed_field_model = inputs.feed_field_model;
+            result.inputs.feed_phase_reference = inputs.feed_phase_reference;
             result.inputs.feed_polarization = inputs.feed_polarization;
             result = attach_po_settings(result, read_po_settings());
             current_model = conic_telescope_design_structs(result);
@@ -3851,6 +3854,11 @@ function varargout = Dual_Reflector_Designer( ...
             validate_design_package(package);
 
             set_system_defaults(package.system_type);
+            if package.schema_version==1
+                handles.feed_phase_reference='drd_legacy';
+            else
+                handles.feed_phase_reference=package.feed_phase_reference;
+            end
             handles.input_mode = package.input_mode;
             restore_design_control_state(package.control_state);
             update_input_availability();
@@ -3902,8 +3910,10 @@ function varargout = Dual_Reflector_Designer( ...
     function package = build_design_package()
         package = struct();
         package.format_id = 'dual_reflector_designer_design';
-        package.schema_version = 1;
-        package.application_revision = 22;
+        version_info=DRDVersion();
+        package.schema_version = version_info.design_schema_version;
+        package.application_revision = version_info.revision;
+        package.feed_phase_reference = handles.feed_phase_reference;
         package.saved_at = datestr(now, 'yyyy-mm-dd HH:MM:SS');
         package.system_type = handles.system_type;
         package.input_mode = handles.input_mode;
@@ -4015,9 +4025,13 @@ function varargout = Dual_Reflector_Designer( ...
                 'dual_reflector_designer_design')
             error('Unknown design-package format.');
         end
-        if package.schema_version ~= 1
+        if ~isscalar(package.schema_version) || ~any(package.schema_version==[1,2])
             error('Unsupported design-package schema version: %g.', ...
                 package.schema_version);
+        end
+        if package.schema_version==2 && (~isfield(package,'feed_phase_reference') || ...
+                ~any(strcmp(package.feed_phase_reference,{'standard_180','drd_legacy'})))
+            error('Missing or invalid Gaussian phase reference in design package.');
         end
         if ~any(strcmp(char(package.system_type), ...
                 {'cassegrain', 'gregorian', 'ringfocus'}))
@@ -9107,9 +9121,10 @@ function varargout = Dual_Reflector_Designer( ...
 
         phys = result.phys;
 
-        [power_on_sub, convergence_sub] = GetPowerInAngle( ...
+        normalized_total_power = 4*pi;
+        power_on_sub = GetPowerInAngle( ...
             inputs.feed_taper_db, result.antenna.phi2, radius, phys, ...
-            initial_N, max_refinements, verbose, result.antenna.phi2);
+            initial_N, max_refinements, verbose, result.antenna.phi2,normalized_total_power);
 
         near_field_power_on_sub = [];
         if strcmp(inputs.feed_field_model, ...
@@ -9119,29 +9134,13 @@ function varargout = Dual_Reflector_Designer( ...
                 power_model, 'sub');
         end
 
-        [power_to_main_rim, convergence_main] = GetPowerInAngle( ...
+        normalized_power_to_main_rim = GetPowerInAngle( ...
             inputs.feed_taper_db, ...
             result.antenna.feed_to_main_rim_half_angle, ...
             radius, phys, initial_N, max_refinements, verbose, ...
-            result.antenna.phi2);
-
-        total_power_N = max( ...
-            convergence_sub.N(end), convergence_main.N(end));
-        full_grid = gen_grid(total_power_N, 'cc');
-        full_gaussian_beam = gaussian_far( ...
-            inputs.feed_taper_db, result.antenna.phi2, ...
-            radius, phys, full_grid);
-        total_power = get_power(full_gaussian_beam, full_grid, radius);
-
-        % Convert the historical unnormalized far-field integrals to the
-        % same 4*pi-W scale used directly by gaussian_beam. The near-field
-        % surface integral is already normalized to that scale.
-        normalized_total_power = 4 * pi;
-        normalization_factor = normalized_total_power / total_power;
-        normalized_power_to_main_rim = ...
-            normalization_factor * power_to_main_rim;
+            result.antenna.phi2,normalized_total_power);
         if isempty(near_field_power_on_sub)
-            normalized_power_on_sub = normalization_factor * power_on_sub;
+            normalized_power_on_sub = power_on_sub;
         else
             normalized_power_on_sub = near_field_power_on_sub;
         end

@@ -1,8 +1,11 @@
 # Quick Start
 
+For Gaussian feed changes and compatibility with existing design files, see
+[Gaussian feed update in beta.6](GAUSSIAN_BETA6.md).
+
 ## Setup Route
 
-1. Run `DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe`.
+1. Run `DualReflectorDesigner-0.1.0-beta.6-Windows-x64-Setup.exe`.
 2. Select German or English.
 3. Select GNU Octave or MATLAB when both are installed. The complete editable source is installed in every case.
 4. Leave NVIDIA acceleration selected when a supported NVIDIA GPU and driver are present.

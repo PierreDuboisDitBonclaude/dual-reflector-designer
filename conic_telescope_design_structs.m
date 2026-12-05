@@ -38,6 +38,7 @@ function model = conic_telescope_design_structs(result)
     feed = struct();
     feed.deg = result.antenna.phi2;
     feed.taper_db = input_or_default(result, 'feed_taper_db', -12);
+    feed.phase_reference = input_or_default(result,'feed_phase_reference','standard_180');
     feed.field_model = input_or_default( ...
         result, 'feed_field_model', 'gaussian_farfield');
     feed.polarization = input_or_default( ...

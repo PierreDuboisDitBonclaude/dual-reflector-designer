@@ -48,6 +48,8 @@ gaussian_beam.m
 gaussian_far.m
 gaussian_far_2.m
 GaussianFeedSurfacePower.m
+GaussianFeedScale.m
+GaussianFarEnvelope.m
 gen_grid.m
 gen_phys.m
 get_power.m

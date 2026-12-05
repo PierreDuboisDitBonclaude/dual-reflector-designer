@@ -20,8 +20,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\release\build_release.ps1
 The builder creates only:
 
 - `release/out/GitHub-Repository`;
-- `release/out/DualReflectorDesigner-0.1.0-beta.5-Source.zip`;
-- `release/out/DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe`;
+- `release/out/DualReflectorDesigner-0.1.0-beta.6-Source.zip`;
+- `release/out/DualReflectorDesigner-0.1.0-beta.6-Windows-x64-Setup.exe`;
 - checksums and a validation report.
 
 The Setup executable is intended as a GitHub Release asset, not as a regular repository file.
@@ -33,12 +33,12 @@ Initialize and commit only the curated directory `release/out/GitHub-Repository`
 After the repository exists on GitHub and `gh auth login` has been completed interactively, create the release from the repository checkout:
 
 ```powershell
-gh release create v0.1.0-beta.5 `
-  ..\DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe `
-  ..\DualReflectorDesigner-0.1.0-beta.5-Source.zip `
+gh release create v0.1.0-beta.6 `
+  ..\DualReflectorDesigner-0.1.0-beta.6-Windows-x64-Setup.exe `
+  ..\DualReflectorDesigner-0.1.0-beta.6-Source.zip `
   ..\SHA256SUMS.txt `
   ..\VALIDATION_REPORT.md `
-  --title "Dual Reflector Designer 0.1.0-beta.5" `
+  --title "Dual Reflector Designer 0.1.0-beta.6" `
   --generate-notes `
   --prerelease
 ```

@@ -21,6 +21,9 @@ function DualReflectorDesignReport(design_package, file_path)
     write_scalar_line(file_id, 'Format', design_package.format_id);
     write_scalar_line(file_id, 'Schema version', ...
         design_package.schema_version);
+    if isfield(design_package,'feed_phase_reference')
+        write_scalar_line(file_id,'Gaussian field phase reference',design_package.feed_phase_reference);
+    end
     write_scalar_line(file_id, 'Application revision', ...
         design_package.application_revision);
     write_scalar_line(file_id, 'Saved at', design_package.saved_at);

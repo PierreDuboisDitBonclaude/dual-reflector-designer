@@ -1,16 +1,19 @@
 
-function gb=gaussian_far(A,theta_beam,r, phys,grid)
+function gb=gaussian_far(A,theta_beam,r, phys,grid,target_power,phase_reference)
+  if nargin<6, target_power=[]; end
+  if nargin<7, phase_reference='standard_180'; end
   k=phys.k;
   theta=grid.theta_grid;
   phi=grid.phi_grid;
   eta_0_admit=phys.eta_0_admit;
 
+  scale=GaussianFeedScale(A,theta_beam,phys,target_power);
   theta_beam=theta_beam/180*pi;
-
-  b=(20*log10((1+cos(theta_beam))/2)-A)./(20*k*(1-cos(theta_beam))*log10(exp(1)));
-
-  E_theta=exp(-1j*k.*r)./(k.*r).*exp(k*b*cos(theta)).*(1+cos(theta)).*(cos(phi));
-  E_phi=exp(-1j*k.*r)./(k.*r).*exp(k*b*cos(theta)).*(1+cos(theta)).*(-sin(phi));
+  common=GaussianFarEnvelope(scale,theta,r,k).*exp(-1j*k.*r);
+  if strcmp(phase_reference,'standard_180'), common=-common;
+  elseif ~strcmp(phase_reference,'drd_legacy'), error('DRD:GaussianPhase','Unknown Gaussian phase reference.'); end
+  E_theta=common.*cos(phi);
+  E_phi=-common.*sin(phi);
   E_r=zeros(size(E_phi));
 
   H_theta=-E_phi*eta_0_admit;
@@ -33,7 +36,8 @@ function gb=gaussian_far(A,theta_beam,r, phys,grid)
   gb.r=r;
   gb.grid=grid;
   gb.phys=phys;
-  gb.b=b;
+  gb.b=scale.b;
+  gb.phase_reference=phase_reference;
 
 end
 

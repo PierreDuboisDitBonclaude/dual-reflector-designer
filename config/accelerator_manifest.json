@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "application_version": "0.1.0-beta.5",
+  "application_version": "0.1.0-beta.6",
   "finufft_version": "2.5.1",
   "finufft_source_commit": "679d9ae59fe0146c50da360e5a3fee70ae3aa646",
   "packages": {

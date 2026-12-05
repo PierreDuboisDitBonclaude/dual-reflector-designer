@@ -11,8 +11,8 @@ function gb = gaussian_beam(feed, ray_points, phys, evaluation_mode, target_powe
 %       'farfield' - use the analytic far-field limit of that source
 %
 %   The near-field branch follows the complex-source-point Huygens source
-%   used by HERAS. Its global -j reference phase is omitted deliberately so
-%   that its far-field limit has the same phase reference as gaussian_far_2.
+%   used by HERAS. New calls use the standard 180-degree field phase reference.
+%   Set feed.phase_reference='drd_legacy' to reproduce beta.5 phasors.
 
     if nargin < 4 || isempty(evaluation_mode)
         evaluation_mode = 'source';
@@ -33,10 +33,12 @@ function gb = gaussian_beam(feed, ray_points, phys, evaluation_mode, target_powe
 
     k = phys.k;
     theta_beam_rad = feed.deg * pi / 180;
-    b = (20 * log10((1 + cos(theta_beam_rad)) / 2) - feed.taper_db) ./ ...
-        (20 * k * (1 - cos(theta_beam_rad)) * log10(exp(1)));
-    [norm_const, unnormalized_power] = gaussian_power_norm_constant( ...
-        k, b, phys, target_power);
+    scale = GaussianFeedScale(feed.taper_db, feed.deg, phys, target_power);
+    phase_reference = 'standard_180';
+    if isfield(feed,'phase_reference'), phase_reference=lower(strtrim(char(feed.phase_reference))); end
+    if ~any(strcmp(phase_reference,{'standard_180','drd_legacy'}))
+        error('DRD:GaussianPhase','Unknown Gaussian phase reference: %s.',phase_reference);
+    end
 
     e_r = [ ...
         sin(theta) .* cos(phi), ...
@@ -56,14 +58,20 @@ function gb = gaussian_beam(feed, ray_points, phys, evaluation_mode, target_powe
     if use_far_field
         [E_xyz, H_xyz] = evaluate_far_field( ...
             r, theta, phi, e_theta, e_phi, polarization, ...
-            k, b, norm_const, phys.eta_0_imp);
+            k, scale, phys.eta_0_imp);
         evaluated_model = 'gaussian_farfield';
     else
         [E_xyz, H_xyz] = evaluate_csp_near_field( ...
-            r, theta, phi, polarization, k, b, norm_const, phys.eta_0_imp);
+            r, theta, phi, polarization, k, scale, phys.eta_0_imp);
         evaluated_model = 'gaussian_nearfield_heras_csp';
     end
 
+    if strcmp(phase_reference,'standard_180')
+        E_xyz=-E_xyz; H_xyz=-H_xyz;
+    end
+    if any(~isfinite(E_xyz(:))) || any(~isfinite(H_xyz(:)))
+        error('DRD:GaussianRange','Gaussian field is outside the representable range.');
+    end
     E_r = sum(E_xyz .* e_r, 2);
     E_theta = sum(E_xyz .* e_theta, 2);
     E_phi = sum(E_xyz .* e_phi, 2);
@@ -96,19 +104,21 @@ function gb = gaussian_beam(feed, ray_points, phys, evaluation_mode, target_powe
     gb.E_xyz = E_xyz;
     gb.H_xyz = H_xyz;
     gb.phys = phys;
-    gb.b = b;
-    gb.norm_const = norm_const;
+    gb.b = scale.b;
+    gb.phase_reference = phase_reference;
+    gb.norm_const = scale.norm_const;
+    gb.log_norm_const = scale.log_norm_const;
+    gb.log_unnormalized_power = scale.log_unnormalized_power;
     gb.target_power = target_power;
-    gb.unnormalized_power = unnormalized_power;
+    gb.unnormalized_power = scale.unnormalized_power;
     gb.heras_global_phase_removed = strcmp( ...
         evaluated_model, 'gaussian_nearfield_heras_csp');
 end
 
 function [E_xyz, H_xyz] = evaluate_far_field( ...
-    r, theta, phi, e_theta, e_phi, polarization, k, b, norm_const, eta_0)
+    r, theta, phi, e_theta, e_phi, polarization, k, scale, eta_0)
 
-    common = norm_const .* exp(-1j * k .* r) ./ (k .* r) .* ...
-        exp(k * b .* cos(theta)) .* (1 + cos(theta));
+    common = GaussianFarEnvelope(scale,theta,r,k) .* exp(-1j*k.*r);
 
     switch polarization
         case 'linear_x'
@@ -136,11 +146,12 @@ function [E_xyz, H_xyz] = evaluate_far_field( ...
 end
 
 function [E_xyz, H_xyz] = evaluate_csp_near_field( ...
-    r, theta, phi, polarization, k, b, norm_const, eta_0)
+    r, theta, phi, polarization, k, scale, eta_0)
 
     x = r .* sin(theta) .* cos(phi);
     y = r .* sin(theta) .* sin(phi);
     z = r .* cos(theta);
+    b=scale.b;
     R_vec = [x, y, z + 1j * b];
     R = sqrt(sum(R_vec .^ 2, 2));
 
@@ -180,11 +191,16 @@ function [E_xyz, H_xyz] = evaluate_csp_near_field( ...
             error('Unsupported feed polarization: %s', polarization);
     end
 
-    % HERAS uses an additional global factor -j. It is intentionally absent
-    % here, so that the CSP field converges to this project's existing
-    % Gaussian far-field phase reference rather than to a field shifted by
-    % -90 degrees.
-    scalar_field = norm_const .* exp(-1j * k .* R) ./ (k .* R);
+    exponent=k.*imag(R)-scale.shift;
+    if scale.normalized && b~=0
+        % R-(|z|+i|b|) = rho^2/(R+|z|+i|b|) on the forward branch.
+        % Its imaginary part retains the small attenuation of a narrow beam.
+        j=imag(R)>0;
+        ratio=hypot(x(j),y(j))./abs(R(j)+abs(z(j))+1i*abs(b));
+        exponent(j)=-(ratio.^2).*(k.*imag(R(j))+abs(scale.kb));
+    end
+    amplitude=exp((scale.log_scaled_norm-log(k))-log(abs(R))+exponent);
+    scalar_field=amplitude.*exp(-1j*k.*real(R)).*(conj(R)./abs(R));
     E_xyz = bsxfun(@times, E_shape, scalar_field);
     H_xyz = bsxfun(@times, H_shape, scalar_field);
 end
@@ -235,26 +251,6 @@ function result = cross_rows(a, b)
         a(:, 2) .* b(:, 3) - a(:, 3) .* b(:, 2), ...
         a(:, 3) .* b(:, 1) - a(:, 1) .* b(:, 3), ...
         a(:, 1) .* b(:, 2) - a(:, 2) .* b(:, 1)];
-end
-
-function [norm_const, unnormalized_power] = gaussian_power_norm_constant( ...
-    k, b, phys, target_power)
-
-    if isempty(target_power)
-        norm_const = 1;
-        unnormalized_power = NaN;
-        return;
-    end
-    if ~isscalar(target_power) || ~isfinite(target_power) || target_power <= 0
-        error('target_power must be a positive scalar or empty.');
-    end
-
-    integration_order = 128;
-    [mu, weights] = lgwt(integration_order, -1, 1);
-    pattern_power = exp(2 * k * b .* mu) .* (1 + mu) .^ 2;
-    unnormalized_power = pi / (phys.eta_0_imp * k ^ 2) * ...
-        sum(weights .* pattern_power);
-    norm_const = sqrt(target_power / unnormalized_power);
 end
 
 function field_model = canonical_field_model(feed)

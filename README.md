@@ -6,8 +6,8 @@ Dual Reflector Designer (DRD) is an open MATLAB/GNU Octave application for the d
 
 ## Download
 
-- [**Download Windows Setup (.exe)**](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe)
-- [**Download Source Code (.zip)**](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Source.zip)
+- [**Download Windows Setup (.exe)**](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.6/DualReflectorDesigner-0.1.0-beta.6-Windows-x64-Setup.exe)
+- [**Download Source Code (.zip)**](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.6/DualReflectorDesigner-0.1.0-beta.6-Source.zip)
 
 The download starts immediately. Open the downloaded Setup file to begin installation, or extract the Source Code package for use with MATLAB, GNU Octave or a coding agent.
 
@@ -19,7 +19,7 @@ Two installation paths are supported.
 
 ### Setup
 
-Use the [direct Windows Setup download](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Windows-x64-Setup.exe) and run the downloaded file.
+Use the [direct Windows Setup download](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.6/DualReflectorDesigner-0.1.0-beta.6-Windows-x64-Setup.exe) and run the downloaded file.
 
 Setup:
 
@@ -35,7 +35,7 @@ MATLAB itself is never distributed. If no compatible runtime is found, Setup off
 
 ### Source With A Coding Agent
 
-Use the [direct Source Code download](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.5/DualReflectorDesigner-0.1.0-beta.5-Source.zip), extract it, and open the folder in Codex, Claude Code or another coding agent that follows [`AGENTS.md`](AGENTS.md).
+Use the [direct Source Code download](https://github.com/PierreDuboisDitBonclaude/dual-reflector-designer/releases/download/v0.1.0-beta.6/DualReflectorDesigner-0.1.0-beta.6-Source.zip), extract it, and open the folder in Codex, Claude Code or another coding agent that follows [`AGENTS.md`](AGENTS.md).
 
 The agent should only adapt build products and runtime selection to the local hardware. It must not alter physical equations, numerical algorithms, user-visible results or the GUI.
 
